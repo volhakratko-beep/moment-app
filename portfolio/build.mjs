@@ -6,7 +6,7 @@ const LINKEDIN = 'https://www.linkedin.com/in/kratko';
 
 const T = {
   en: {
-    file:'index.html', other:['ru.html', 'Русская версия', 'ru'], title:'Moment case study',
+    file:'index.html', other:['ru.html', 'Русская версия', 'ru'], title:'Moment case study by Olga Kratko', name:'Olga Kratko', by:'Case study by Olga Kratko',
     h1:'A 30-second daily check-in for people on GLP-1 medication',
     lead:'Moment asks four quick questions and gives one practical tip for today. This is a working prototype, not yet tested with users.',
     open:'Open the live demo', frame:'Live demo of the Moment app',
@@ -32,7 +32,7 @@ const T = {
     contact:'Contact me on LinkedIn', roleH:'My role', role:'I defined the problem, hypothesis, scenario, screens, rules, tone and constraints, and decided what went into each version. Claude Code, an AI coding tool, produced the interface and code from my brief, tested it in a browser and suggested options along the way.',
   },
   ru: {
-    file:'ru.html', other:['index.html', 'English version', 'en'], title:'Кейс Moment',
+    file:'ru.html', other:['index.html', 'English version', 'en'], title:'Кейс Moment, Ольга Кратько', name:'Ольга Кратько', by:'Кейс, автор: Ольга Кратько',
     h1:'Ежедневный чек‑ин за 30 секунд для людей на препаратах GLP-1',
     lead:'Moment задаёт четыре коротких вопроса и даёт один практичный совет на сегодня. Это рабочий прототип, с пользователями он ещё не проверен.',
     open:'Открыть живое демо', frame:'Живое демо приложения Moment',
@@ -63,7 +63,7 @@ const css = `:root{color-scheme:light;--g:#0B4A35;--soft:#DDEBDD;--cream:#F7F3EE
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3,p,figure,ol,ul{margin:0;padding:0}h1{font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}h2{font-size:clamp(27px,3.2vw,38px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;max-width:22em}h3{font-size:19px;line-height:1.3}
 .in{max-width:1160px;margin:auto;padding:clamp(48px,7vw,88px) clamp(20px,5vw,48px)}p{max-width:62ch}img{display:block;width:100%;height:auto}
-header{background:var(--g);color:#fff}header .in{padding-top:28px;padding-bottom:56px}nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(28px,4vw,48px);font-weight:600}nav .in-link{margin-left:auto;margin-right:24px}.contact{margin-top:24px}nav a{color:#fff;font-weight:500;padding:10px 0}
+header{background:var(--g);color:#fff}header .in{padding-top:28px;padding-bottom:56px}nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(28px,4vw,48px);font-weight:600}nav .in-link{margin-left:auto;margin-right:24px}.contact{margin-top:14px}.name{margin-top:28px}.by{font-weight:600;color:#F2B661;margin-bottom:-8px}nav a{color:#fff;font-weight:500;padding:10px 0}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(32px,7vw,96px);align-items:center}.hero>div:first-child{display:grid;gap:24px;justify-items:start}.lead{font-size:20px;color:#DDEBDD}
 .btn{display:inline-block;background:#F2B661;color:#24302a;font-weight:650;padding:15px 24px;border-radius:16px;text-decoration:none}.btn:hover{background:#f6c680}a:focus-visible{outline:3px solid #F2B661;outline-offset:3px}.small{font-size:15px;color:#DDEBDD}
 .phone{width:340px;height:718px;border:10px solid #1D2421;border-radius:46px;overflow:hidden;background:var(--cream)}.phone iframe{border:0;width:390px;height:851px;transform:scale(.8205);transform-origin:0 0}.still{display:none;border:8px solid #1D2421;border-radius:36px;overflow:hidden;width:min(280px,100%);margin:auto}
@@ -76,10 +76,10 @@ header{background:var(--g);color:#fff}header .in{padding-top:28px;padding-bottom
 const rows = a => `<ul class="rows">${a.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`;
 const page = (l, t) => `<!DOCTYPE html>
 <html lang="${l}"><head><meta charset="utf-8"><title>${t.title}</title>
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${t.lead}">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="${t.name}"><meta name="description" content="${t.lead}">
 <link rel="icon" type="image/png" href="../icon-192.png"><style>${css}</style></head><body>
 <header><div class="in"><nav><span>Moment</span><a class="in-link" href="${LINKEDIN}">LinkedIn</a><a href="${t.other[0]}" lang="${t.other[2]}">${t.other[1]}</a></nav>
-<div class="hero"><div><h1>${t.h1}</h1><p class="lead">${t.lead}</p><a class="btn" href="../?demo">${t.open}</a><p class="small"><span class="live">${t.try} </span>${t.sample}</p></div>
+<div class="hero"><div><p class="by">${t.by}</p><h1>${t.h1}</h1><p class="lead">${t.lead}</p><a class="btn" href="../?demo">${t.open}</a><p class="small"><span class="live">${t.try} </span>${t.sample}</p></div>
 <div><div class="phone"><iframe src="../?demo" title="${t.frame}" loading="lazy"></iframe></div><div class="still"><img src="img/today.png" alt="${t.flow[0][1]}" width="780" height="1688"></div></div></div></div></header>
 <main>
 <section><div class="in two"><div><h2>${t.problemH}</h2><p>${t.problem}</p></div><div class="hyp"><h3>${t.hypH}</h3><p>${t.hyp}</p></div></div></section>
@@ -87,7 +87,7 @@ const page = (l, t) => `<!DOCTYPE html>
 <section><div class="in"><h2>${t.decH}</h2>${rows(t.dec)}</div></section>
 <section class="dark"><div class="in"><h2>${t.learnH}</h2>${rows(t.learn)}</div></section>
 <section class="soft"><div class="in"><h2>${t.testH}</h2><p style="margin-top:14px">${t.testLead}</p><div class="cols">${t.test.map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join('')}</div><p>${t.limit}</p></div></section>
-<section><div class="in two" style="align-items:start"><h2>${t.roleH}</h2><div style="gap:0;justify-items:start"><p>${t.role}</p><a class="btn contact" href="${LINKEDIN}">${t.contact}</a></div></div></section>
+<section><div class="in two" style="align-items:start"><h2>${t.roleH}</h2><div style="gap:0;justify-items:start"><p>${t.role}</p><h3 class="name">${t.name}</h3><a class="btn contact" href="${LINKEDIN}">${t.contact}</a></div></div></section>
 </main></body></html>
 `;
 
