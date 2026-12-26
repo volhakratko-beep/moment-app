@@ -2,6 +2,8 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url), at = p => new URL(p, root);
 
+const LINKEDIN = 'https://www.linkedin.com/in/kratko';
+
 const T = {
   en: {
     file:'index.html', other:['ru.html', 'Русская версия', 'ru'], title:'Moment case study',
@@ -27,7 +29,7 @@ const T = {
     testH:'How I would test it', testLead:'Next step: five to eight people on weekly medication, for seven days.',
     test:[['Is it quick?','Time the check-in. The goal is under 30 seconds.'],['Do they return?','Count check-ins per person over the week. The app has no analytics, so participants show their Trends screen.'],['Does the tip help?','Ask each person which tip they acted on, and which felt wrong.']],
     limit:'A week with a few people can show problems and early signals. It cannot prove retention.',
-    roleH:'My role', role:'I defined the problem, hypothesis, scenario, screens, rules, tone and constraints, and decided what went into each version. Claude Code, an AI coding tool, produced the interface and code from my brief, tested it in a browser and suggested options along the way.',
+    contact:'Contact me on LinkedIn', roleH:'My role', role:'I defined the problem, hypothesis, scenario, screens, rules, tone and constraints, and decided what went into each version. Claude Code, an AI coding tool, produced the interface and code from my brief, tested it in a browser and suggested options along the way.',
   },
   ru: {
     file:'ru.html', other:['index.html', 'English version', 'en'], title:'Кейс Moment',
@@ -53,7 +55,7 @@ const T = {
     testH:'Как проверить гипотезу', testLead:'Следующий шаг: пять–восемь человек на еженедельных уколах, семь дней.',
     test:[['Это быстро?','Засечь время чек-ина. Цель: меньше 30 секунд.'],['Люди возвращаются?','Посчитать чек-ины каждого за неделю. Аналитики в приложении нет, поэтому участники показывают экран с графиком.'],['Совет помогает?','Спросить, какому совету человек последовал и какой показался неуместным.']],
     limit:'Неделя с несколькими людьми покажет проблемы и первые сигналы, но не докажет удержание.',
-    roleH:'Моя роль', role:'На мне были проблема, гипотеза, сценарий, экраны, правила, тон и ограничения, а также решения о том, что войдёт в каждую версию. Интерфейс и код по моему заданию сделал Claude Code, ИИ-инструмент для разработки. Он же проверял приложение в браузере и предлагал варианты.',
+    contact:'Написать мне в LinkedIn', roleH:'Моя роль', role:'На мне были проблема, гипотеза, сценарий, экраны, правила, тон и ограничения, а также решения о том, что войдёт в каждую версию. Интерфейс и код по моему заданию сделал Claude Code, ИИ-инструмент для разработки. Он же проверял приложение в браузере и предлагал варианты.',
   },
 };
 
@@ -61,7 +63,7 @@ const css = `:root{color-scheme:light;--g:#0B4A35;--soft:#DDEBDD;--cream:#F7F3EE
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3,p,figure,ol,ul{margin:0;padding:0}h1{font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}h2{font-size:clamp(27px,3.2vw,38px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;max-width:22em}h3{font-size:19px;line-height:1.3}
 .in{max-width:1160px;margin:auto;padding:clamp(48px,7vw,88px) clamp(20px,5vw,48px)}p{max-width:62ch}img{display:block;width:100%;height:auto}
-header{background:var(--g);color:#fff}header .in{padding-top:28px;padding-bottom:56px}nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(28px,4vw,48px);font-weight:600}nav a{color:#fff;font-weight:500;padding:10px 0}
+header{background:var(--g);color:#fff}header .in{padding-top:28px;padding-bottom:56px}nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(28px,4vw,48px);font-weight:600}nav .in-link{margin-left:auto;margin-right:24px}.contact{margin-top:24px}nav a{color:#fff;font-weight:500;padding:10px 0}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(32px,7vw,96px);align-items:center}.hero>div:first-child{display:grid;gap:24px;justify-items:start}.lead{font-size:20px;color:#DDEBDD}
 .btn{display:inline-block;background:#F2B661;color:#24302a;font-weight:650;padding:15px 24px;border-radius:16px;text-decoration:none}.btn:hover{background:#f6c680}a:focus-visible{outline:3px solid #F2B661;outline-offset:3px}.small{font-size:15px;color:#DDEBDD}
 .phone{width:340px;height:718px;border:10px solid #1D2421;border-radius:46px;overflow:hidden;background:var(--cream)}.phone iframe{border:0;width:390px;height:851px;transform:scale(.8205);transform-origin:0 0}.still{display:none;border:8px solid #1D2421;border-radius:36px;overflow:hidden;width:min(280px,100%);margin:auto}
@@ -76,7 +78,7 @@ const page = (l, t) => `<!DOCTYPE html>
 <html lang="${l}"><head><meta charset="utf-8"><title>${t.title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${t.lead}">
 <link rel="icon" type="image/png" href="../icon-192.png"><style>${css}</style></head><body>
-<header><div class="in"><nav><span>Moment</span><a href="${t.other[0]}" lang="${t.other[2]}">${t.other[1]}</a></nav>
+<header><div class="in"><nav><span>Moment</span><a class="in-link" href="${LINKEDIN}">LinkedIn</a><a href="${t.other[0]}" lang="${t.other[2]}">${t.other[1]}</a></nav>
 <div class="hero"><div><h1>${t.h1}</h1><p class="lead">${t.lead}</p><a class="btn" href="../?demo">${t.open}</a><p class="small"><span class="live">${t.try} </span>${t.sample}</p></div>
 <div><div class="phone"><iframe src="../?demo" title="${t.frame}" loading="lazy"></iframe></div><div class="still"><img src="img/today.png" alt="${t.flow[0][1]}" width="780" height="1688"></div></div></div></div></header>
 <main>
@@ -85,7 +87,7 @@ const page = (l, t) => `<!DOCTYPE html>
 <section><div class="in"><h2>${t.decH}</h2>${rows(t.dec)}</div></section>
 <section class="dark"><div class="in"><h2>${t.learnH}</h2>${rows(t.learn)}</div></section>
 <section class="soft"><div class="in"><h2>${t.testH}</h2><p style="margin-top:14px">${t.testLead}</p><div class="cols">${t.test.map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join('')}</div><p>${t.limit}</p></div></section>
-<section><div class="in two" style="align-items:start"><h2>${t.roleH}</h2><p>${t.role}</p></div></section>
+<section><div class="in two" style="align-items:start"><h2>${t.roleH}</h2><div style="gap:0;justify-items:start"><p>${t.role}</p><a class="btn contact" href="${LINKEDIN}">${t.contact}</a></div></div></section>
 </main></body></html>
 `;
 
