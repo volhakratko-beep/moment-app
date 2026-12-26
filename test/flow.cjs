@@ -1,7 +1,7 @@
 // Browser walk-through of the built app. Needs Playwright: node test/flow.cjs
 const { chromium } = require('playwright'), A = require('node:assert/strict'), { spawn } = require('node:child_process');
 (async () => {
-  const srv = spawn('npx', ['vite', 'preview', '--port', '4179', '--strictPort'], { cwd:__dirname + '/..', detached:true, stdio:'ignore' });
+  const srv = spawn('npx', ['vite', 'preview', '--port', '4179', '--strictPort', '--base', '/moment-app/'], { cwd:__dirname + '/..', detached:true, stdio:'ignore' });
   const b = await chromium.launch(), errs = [];
   try {
     for (let i = 0; i < 50; i++) { try { await fetch('http://localhost:4179'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), A = require('node:assert/strict'), {
       p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
       await p.clock.install({ time:new Date(2026, 11, 23, 9) });
       const T = () => p.innerText('#app'), snap = n => shots && p.screenshot({ path:`${shots}/${n}.png` });
-      const url = 'http://localhost:4179';
+      const url = 'http://localhost:4179/moment-app/';
       await p.goto(url);
       A.match(await T(), /Welcome to Moment/); A(await p.isDisabled('#begin')); A(await p.isDisabled('#week-less')); await snap('0');
       await p.fill('#name', 'Anna'); await p.click('label:has(#dose-0)');

@@ -35,7 +35,7 @@ const VIEWS = {
     <fieldset class="ask"><legend>Which day do you take your dose?</legend><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d =>
       `<label class="day"><input type="radio" name="dose" id="dose-${d}" value="${d}" aria-label="${WEEKDAYS[d]}">${WEEKDAYS[d].slice(0, 3)}</label>`).join('')}</div></fieldset>
     <div class="ask" role="group" aria-labelledby="week-q"><p id="week-q" class="q">Which week of treatment are you in?</p><div class="stepper"><button id="week-less" aria-label="One week less" disabled>−</button><output id="week-no" aria-live="polite">Week 1</output><button id="week-more" aria-label="One week more">+</button></div></div>
-    <p class="note">Your answers stay on this phone. No account needed.</p></main>
+    <p class="note">Your answers stay on this device. No account needed.</p></main>
     <div class="foot"><button class="btn primary" id="begin" disabled>Start</button></div>`,
 
   today: () => {
