@@ -16,7 +16,7 @@ const { chromium } = require('playwright'), A = require('node:assert/strict'), {
       await p.fill('#name', 'Anna'); await p.click('label:has(#dose-0)');
       for (let i = 0; i < 6; i++) await p.click('#week-more');
       await p.click('#week-less'); A.equal(await p.innerText('#week-no'), 'Week 6'); A.equal(await p.inputValue('#name'), 'Anna'); await snap('0b');
-      A.equal(await p.$$eval('button,label:not(.plain),.field', e => e.filter(x => x.offsetHeight < 44 || x.offsetWidth < 44).length), 0);
+      A.equal(await p.$$eval('button,label:not(.plain),.field', e => e.filter(x => x.offsetParent && (x.offsetHeight < 44 || x.offsetWidth < 44)).length), 0);
       A(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await p.click('#begin'); A.match(await T(), /Every check-in counts/); await p.click('#tab-trends'); A.match(await T(), /few more days/); await snap('0c'); await p.click('#totoday');
       // six earlier check-ins, as in the prototype
@@ -39,6 +39,15 @@ const { chromium } = require('playwright'), A = require('node:assert/strict'), {
       await p.clock.setFixedTime(new Date(2026, 11, 27, 14)); await p.reload();
       A.match(await T(), /Week 7 · Dose day[^]*Every check-in counts[^]*Next dose: today/);
       await p.click('#tab-trends'); A.equal(await p.getAttribute('#chart', 'data-points'), '3'); await snap('6');
+      // edit: back discards, save keeps check-ins
+      await p.click('#totoday'); await p.click('#edit'); A.equal(await p.inputValue('#name'), 'Anna'); A(await p.isChecked('#dose-0')); A.equal(await p.innerText('#week-no'), 'Week 7'); A(!await p.isVisible('#why-new'));
+      await p.fill('#name', 'Zed'); await p.click('#back'); A.match(await T(), /Good afternoon, Anna/);
+      await p.click('#edit'); await p.fill('#name', 'Maria'); await p.click('label:has(#dose-2)'); A(await p.isVisible('#why-new')); await p.click('#week-more'); await snap('7');
+      A.equal(await p.$$eval('button,label:not(.plain),.field', e => e.filter(x => x.offsetParent && (x.offsetHeight < 44 || x.offsetWidth < 44)).length), 0);
+      A(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await p.click('#save'); A.match(await T(), /Good afternoon, Maria[^]*Week 8 · Day 7 after your dose[^]*Next dose: Tuesday/); await snap('8');
+      await p.reload(); A.match(await T(), /Maria/); await p.click('#tab-trends'); A.equal(await p.getAttribute('#chart', 'data-points'), '3'); await p.click('#tab-today');
+      await p.click('#edit'); await p.click('label:has(#dose-5)'); await p.click('label:has(#moved-no)'); await p.click('#save'); A.match(await T(), /Day 2 after your dose[^]*Next dose: Friday/);
       // no name, markup in the name, and an update from the demo version
       await p.evaluate(() => { localStorage.moment = JSON.stringify({ v:1, firstDose:'2026-11-15', log:{ '2026-12-26':{ nausea:1, appetite:4, energy:3, water:2 }, '2026-12-25':{ nausea:1, energy:3, sample:true } } }); });
       await p.reload(); A.match(await T(), /Welcome/); await p.click('label:has(#dose-3)'); await p.click('#begin');

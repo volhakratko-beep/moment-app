@@ -53,7 +53,11 @@ label:has(:checked){background:var(--soft);border-color:var(--green);color:var(-
 label input{position:absolute;opacity:0;pointer-events:none}
 label svg{flex:none}
 
-/* first launch */
+/* first launch and Edit */
+.hello{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
+#edit{flex:none;min-width:56px;height:44px;padding:0 16px;border-radius:14px;background:var(--soft);color:var(--green);font-size:15px;font-weight:600}
+#edit:hover{background:#cfe1cf}
+.reasons{display:grid;gap:8px}.ask[hidden]{display:none}
 .ask{display:grid;gap:12px;flex:none}
 .ask legend,.ask .q,label.plain{padding:0;font-size:17px;line-height:1.35;font-weight:600}
 .ask legend{padding-bottom:12px}

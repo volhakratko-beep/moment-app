@@ -11,8 +11,15 @@ export const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Fri
 export const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 export const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-export const daysBetween = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
-export const daysSinceDose = (d, doseWeekday) => (d.getDay() - doseWeekday + 7) % 7;
+
+/* Dose schedule: [{ from, doseWeekday }], oldest first; weekday 0 = Sunday ... 6 = Saturday.
+   A moved dose day adds an entry, so earlier days keep the day that was true then. */
+const weekdayOn = (d, schedule) => (schedule.findLast(s => s.from <= key(d)) ?? schedule[0]).doseWeekday;
+export function daysSinceDose(d, schedule) {
+  let n = 0;
+  while (addDays(d, -n).getDay() !== weekdayOn(addDays(d, -n), schedule)) n++;
+  return n;
+}
 
 /* First matching rule wins */
 export function getTip(a) {
@@ -38,9 +45,9 @@ export function streak(log, today) {
   return n;
 }
 
-export function lastWeek(log, today, doseWeekday) {
+export function lastWeek(log, today, schedule) {
   return Array.from({ length:7 }, (_, i) => {
-    const d = addDays(today, i - 6), e = log[key(d)], since = daysSinceDose(d, doseWeekday);
+    const d = addDays(today, i - 6), e = log[key(d)], since = daysSinceDose(d, schedule);
     return { label:i === 6 ? 'Today' : WEEKDAYS[d.getDay()].slice(0, 3), since, dose:since === 0, ...(e && { nausea:e.nausea, energy:e.energy }) };
   });
 }
@@ -59,13 +66,26 @@ export function insight(week) {
   return 'Your nausea changed from day to day this week.';
 }
 
-/* Set once, on the first-launch screen. doseWeekday: 0 = Sunday ... 6 = Saturday */
 export const MAX_WEEK = 200;
+export const doseDay = state => state.schedule.at(-1).doseWeekday;
 export function newState(today, { name, doseWeekday, week }, log = {}) {
-  const lastDose = addDays(today, -daysSinceDose(today, doseWeekday));
-  return { v:2, name:name.trim(), doseWeekday, firstDose:key(addDays(lastDose, -7 * (week - 1))), log };
+  return { v:3, name:name.trim(), schedule:[{ from:key(today), doseWeekday }], week:{ on:key(today), n:week }, log };
 }
+/* moved: true = the dose day changes from today; false = the old day was a mistake, so fix the past too */
+export function editState(state, today, { name, doseWeekday, week, moved }) {
+  const entry = { from:key(today), doseWeekday };
+  const schedule = doseWeekday === doseDay(state) ? state.schedule
+    : moved ? [...state.schedule.filter(s => s.from < entry.from), entry] : [entry];
+  return { ...state, name:name.trim(), schedule, week:{ on:key(today), n:week } };
+}
+/* Version 2 had one fixed dose day, counted from the first dose */
+export const fromV2 = s => ({ v:3, name:s.name, schedule:[{ from:s.firstDose, doseWeekday:s.doseWeekday }], week:{ on:s.firstDose, n:1 }, log:s.log });
 /* Version 1 was a demo with invented days: keep only real check-ins */
 export const realEntries = log => Object.fromEntries(Object.entries(log ?? {}).filter(([, e]) => !e.sample));
-export const treatmentWeek = (state, today) => Math.floor(daysBetween(fromKey(state.firstDose), today) / 7) + 1;
+/* The week goes up by one on every dose day after the one it was set on */
+export function treatmentWeek({ week, schedule }, today) {
+  let n = week.n;
+  for (let d = addDays(fromKey(week.on), 1); key(d) <= key(today); d = addDays(d, 1)) if (d.getDay() === weekdayOn(d, schedule)) n++;
+  return n;
+}
 export const greeting = h => h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
