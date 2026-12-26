@@ -1,0 +1,7 @@
+# Lets Netlify build the site straight from this repository
+[build]
+  command = "npm run site"
+  publish = "site"
+
+[build.environment]
+  NODE_VERSION = "22"
