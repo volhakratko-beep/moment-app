@@ -7,7 +7,8 @@
     "build": "vite build",
     "test": "node --test test/logic.test.js",
     "android": "vite build && cap sync android",
-    "site": "vite build && node portfolio/build.mjs"
+    "site": "vite build && node portfolio/build.mjs",
+    "artifact": "npm run site && node portfolio/artifact.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",

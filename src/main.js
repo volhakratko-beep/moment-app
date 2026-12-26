@@ -7,7 +7,7 @@ import { G, hills, pic, ART, ICON, glyph } from './art.js';
 /* ---------- Saved on this phone only ---------- */
 const STORE = 'moment';
 const now = () => new Date();
-const DEMO = new URLSearchParams(location.search).has('demo'); // sample data, kept in memory only
+const DEMO = 'demo' in document.documentElement.dataset || new URLSearchParams(location.search).has('demo'); // sample data, kept in memory only
 let oldLog = {};
 function load() {
   if (DEMO) return demoState(now());
