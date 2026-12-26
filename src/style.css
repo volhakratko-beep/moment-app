@@ -83,3 +83,7 @@ label.day{position:relative;justify-content:center;min-height:52px;padding:0;fon
 .insight{background:var(--soft);border-radius:16px;padding:20px;font-size:18px;line-height:1.4;font-weight:550;color:var(--green)}
 
 @media(prefers-reduced-motion:no-preference){main{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+
+/* portfolio demo: label, and a phone outline on wide screens */
+.sample{flex:none;padding:8px 16px;background:var(--soft);color:var(--green);font-size:13px;text-align:center}
+@media(min-width:600px){body.demo{background:#C9D8CA;display:grid;place-items:center}.demo .screen{width:414px;height:min(868px,96vh);border:12px solid #1D2421;border-radius:52px;overflow:hidden;background:var(--cream)}}

@@ -1,14 +1,16 @@
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import './style.css';
-import { QUESTIONS, WEEKDAYS, key, daysSinceDose, getTip, streak, lastWeek, insight, newState, editState, fromV2, doseDay, realEntries, MAX_WEEK, treatmentWeek, greeting } from './logic.js';
+import { QUESTIONS, WEEKDAYS, key, daysSinceDose, getTip, streak, lastWeek, insight, newState, demoState, editState, fromV2, doseDay, realEntries, MAX_WEEK, treatmentWeek, greeting } from './logic.js';
 import { G, hills, pic, ART, ICON, glyph } from './art.js';
 
 /* ---------- Saved on this phone only ---------- */
 const STORE = 'moment';
 const now = () => new Date();
+const DEMO = new URLSearchParams(location.search).has('demo'); // sample data, kept in memory only
 let oldLog = {};
 function load() {
+  if (DEMO) return demoState(now());
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
     if (s?.v === 3) return s;
@@ -17,7 +19,7 @@ function load() {
   } catch { /* start fresh */ }
   return null; // not set up yet
 }
-function save(s) { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch { /* keep working from memory */ } }
+function save(s) { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(s)); } catch { /* keep working from memory */ } }
 
 let state = load();
 let form = { name:'', doseWeekday:null, week:1, moved:true };
@@ -102,10 +104,10 @@ function chart(week) {
 
 /* ---------- Navigation ---------- */
 const app = document.getElementById('app');
-function show(name) {
+function show(name, focus = true) {
   screen = name; shownDay = key(now());
   app.innerHTML = VIEWS[name]();
-  app.querySelector('[tabindex="-1"]').focus({ preventScroll:true });
+  if (focus) app.querySelector('[tabindex="-1"]').focus({ preventScroll:true });
 }
 function goBack() {
   if (screen === 'checkin' && step > 0) { step--; show('checkin'); }
@@ -155,4 +157,6 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !['checkin', 'setup', 'edit'].includes(screen) && shownDay !== key(now())) show('today');
 });
 if (Capacitor.isNativePlatform()) App.addListener('backButton', () => { if (!goBack()) App.minimizeApp(); });
-show(state ? 'today' : 'setup');
+document.body.classList.toggle('demo', DEMO);
+if (DEMO) app.insertAdjacentHTML('beforebegin', '<p class="sample">Demo with sample data. Nothing is saved.</p>');
+show(state ? 'today' : 'setup', false);

@@ -89,3 +89,10 @@ export function treatmentWeek({ week, schedule }, today) {
   return n;
 }
 export const greeting = h => h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+
+/* Portfolio demo (?demo): invented week, always opened on day 3 after the dose */
+export function demoState(today) {
+  const s = newState(addDays(today, -6), { name:'Anna', doseWeekday:addDays(today, -3).getDay(), week:5 });
+  [[1, 2], [1, 3], [0, 3], [1, 3], [4, 0], [3, 1]].forEach(([nausea, energy], i) => { s.log[key(addDays(today, i - 6))] = { nausea, energy }; });
+  return s;
+}

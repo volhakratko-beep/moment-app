@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test test/logic.test.js",
-    "android": "vite build && cap sync android"
+    "android": "vite build && cap sync android",
+    "site": "vite build && node portfolio/build.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",

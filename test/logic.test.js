@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, key, daysSinceDose, getTip, streak, lastWeek, insight, newState, editState, fromV2, doseDay, realEntries, treatmentWeek } from '../src/logic.js';
+import { addDays, key, daysSinceDose, getTip, streak, lastWeek, insight, newState, editState, fromV2, doseDay, realEntries, treatmentWeek, demoState } from '../src/logic.js';
 const on = doseWeekday => [{ from:'2026-01-01', doseWeekday }];
 const WED = new Date(2026, 11, 23, 9);
 // The prototype's week: dose on Sunday, today is Wednesday
@@ -64,4 +64,11 @@ test('version 2 data gives the same week and days', () => {
   const s = fromV2({ v:2, name:'Anna', doseWeekday:0, firstDose:'2026-11-15', log:{ a:1 } });
   assert.equal(treatmentWeek(s, WED), 6); assert.equal(treatmentWeek(s, addDays(WED, 4)), 7);
   assert.equal(daysSinceDose(WED, s.schedule), 3); assert.deepEqual(s.log, { a:1 });
+});
+
+test('demo opens on week 6, day 3, whatever the weekday', () => {
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(WED, i), s = demoState(d);
+    assert.equal(treatmentWeek(s, d), 6); assert.equal(daysSinceDose(d, s.schedule), 3); assert.equal(streak(s.log, d), 6);
+  }
 });

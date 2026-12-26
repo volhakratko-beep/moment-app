@@ -48,6 +48,12 @@ const { chromium } = require('playwright'), A = require('node:assert/strict'), {
       await p.click('#save'); A.match(await T(), /Good afternoon, Maria[^]*Week 8 · Day 7 after your dose[^]*Next dose: Tuesday/); await snap('8');
       await p.reload(); A.match(await T(), /Maria/); await p.click('#tab-trends'); A.equal(await p.getAttribute('#chart', 'data-points'), '3'); await p.click('#tab-today');
       await p.click('#edit'); await p.click('label:has(#dose-5)'); await p.click('label:has(#moved-no)'); await p.click('#save'); A.match(await T(), /Day 2 after your dose[^]*Next dose: Friday/);
+      // demo: sample week, and the saved data stays untouched
+      const kept = await p.evaluate(() => localStorage.moment);
+      await p.goto(url + '?demo'); A.match(await T(), /Good afternoon, Anna[^]*Week 6 · Day 3[^]*6-day/); A(await p.isVisible('.sample'));
+      await p.click('#start'); for (const id of ['nausea-2', 'appetite-2', 'energy-1', 'water-2']) { await p.click(`label:has(#${id})`); await p.click('#next'); }
+      await p.click('#week'); A.match(await T(), /eases by day 3/); A(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      A.equal(await p.evaluate(() => localStorage.moment), kept); await p.goto(url);
       // no name, markup in the name, and an update from the demo version
       await p.evaluate(() => { localStorage.moment = JSON.stringify({ v:1, firstDose:'2026-11-15', log:{ '2026-12-26':{ nausea:1, appetite:4, energy:3, water:2 }, '2026-12-25':{ nausea:1, energy:3, sample:true } } }); });
       await p.reload(); A.match(await T(), /Welcome/); await p.click('label:has(#dose-3)'); await p.click('#begin');
