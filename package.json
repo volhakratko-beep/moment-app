@@ -1,0 +1,22 @@
+{
+  "name": "moment-app",
+  "version": "1.0.0",
+  "description": "Moment: a calm daily check-in app",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test test/logic.test.js",
+    "android": "vite build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "vite": "^8.4.6"
+  },
+  "type": "module",
+  "private": true
+}

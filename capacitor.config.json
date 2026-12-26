@@ -1,0 +1,7 @@
+{
+  "appId": "app.moment.prototype",
+  "appName": "Moment",
+  "webDir": "dist",
+  "backgroundColor": "#F7F3EE",
+  "plugins": { "SystemBars": { "style": "LIGHT" } }
+}
