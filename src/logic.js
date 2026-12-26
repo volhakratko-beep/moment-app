@@ -59,16 +59,13 @@ export function insight(week) {
   return 'Your nausea changed from day to day this week.';
 }
 
-/* Invented history, by days since the dose: [nausea, energy] */
-const SAMPLE = [[1, 3], [4, 0], [3, 1], [2, 2], [1, 2], [1, 3], [0, 3]];
-export function firstState(today, profile) {
-  const log = {};
-  if (profile.sampleHistory) for (let i = 1; i <= 6; i++) {
-    const d = addDays(today, -i), [nausea, energy] = SAMPLE[daysSinceDose(d, profile.doseWeekday)];
-    log[key(d)] = { nausea, energy, sample:true };
-  }
-  const lastDose = addDays(today, -daysSinceDose(today, profile.doseWeekday));
-  return { v:1, firstDose:key(addDays(lastDose, -7 * (profile.weekAtFirstOpen - 1))), log };
+/* Set once, on the first-launch screen. doseWeekday: 0 = Sunday ... 6 = Saturday */
+export const MAX_WEEK = 200;
+export function newState(today, { name, doseWeekday, week }, log = {}) {
+  const lastDose = addDays(today, -daysSinceDose(today, doseWeekday));
+  return { v:2, name:name.trim(), doseWeekday, firstDose:key(addDays(lastDose, -7 * (week - 1))), log };
 }
+/* Version 1 was a demo with invented days: keep only real check-ins */
+export const realEntries = log => Object.fromEntries(Object.entries(log ?? {}).filter(([, e]) => !e.sample));
 export const treatmentWeek = (state, today) => Math.floor(daysBetween(fromKey(state.firstDose), today) / 7) + 1;
 export const greeting = h => h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';

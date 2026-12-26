@@ -1,20 +1,26 @@
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import './style.css';
-import { PROFILE } from './profile.js';
-import { QUESTIONS, WEEKDAYS, key, daysSinceDose, getTip, streak, lastWeek, insight, firstState, treatmentWeek, greeting } from './logic.js';
+import { QUESTIONS, WEEKDAYS, key, daysSinceDose, getTip, streak, lastWeek, insight, newState, realEntries, MAX_WEEK, treatmentWeek, greeting } from './logic.js';
 import { G, hills, pic, ART, ICON, glyph } from './art.js';
 
 /* ---------- Saved on this phone only ---------- */
 const STORE = 'moment';
 const now = () => new Date();
+let oldLog = {};
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s?.v === 1) return s; } catch { /* start fresh */ }
-  const s = firstState(now(), PROFILE); save(s); return s;
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE));
+    if (s?.v === 2) return s;
+    if (s?.v === 1) oldLog = realEntries(s.log);
+  } catch { /* start fresh */ }
+  return null; // not set up yet
 }
 function save(s) { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch { /* keep working from memory */ } }
 
-const state = load();
+let state = load();
+const setup = { name:'', doseWeekday:null, week:1 };
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let screen = 'today', step = 0, answers = {}, shownDay = key(now());
 const entry = () => state.log[key(now())];
 
@@ -23,14 +29,23 @@ const tabs = () => `<nav aria-label="Main">${[['today','Today'],['trends','Trend
   `<button id="tab-${id}" data-go="${id}" ${screen === id ? 'aria-current="page"' : ''}>${ICON[id]}${t}</button>`).join('')}</nav>`;
 
 const VIEWS = {
+  setup: () => `<main>
+    <div><h1 tabindex="-1">Welcome to Moment</h1><p class="grey" style="margin-top:6px">Three quick things, so your days line up with your dose.</p></div>
+    <div class="ask"><label class="plain" for="name">What should we call you? <span class="grey">(optional)</span></label><input class="field" id="name" type="text" maxlength="30" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"></div>
+    <fieldset class="ask"><legend>Which day do you take your dose?</legend><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d =>
+      `<label class="day"><input type="radio" name="dose" id="dose-${d}" value="${d}" aria-label="${WEEKDAYS[d]}">${WEEKDAYS[d].slice(0, 3)}</label>`).join('')}</div></fieldset>
+    <div class="ask" role="group" aria-labelledby="week-q"><p id="week-q" class="q">Which week of treatment are you in?</p><div class="stepper"><button id="week-less" aria-label="One week less" disabled>−</button><output id="week-no" aria-live="polite">Week 1</output><button id="week-more" aria-label="One week more">+</button></div></div>
+    <p class="note">Your answers stay on this phone. No account needed.</p></main>
+    <div class="foot"><button class="btn primary" id="begin" disabled>Start</button></div>`,
+
   today: () => {
-    const d = now(), e = entry(), n = streak(state.log, d), since = daysSinceDose(d, PROFILE.doseWeekday);
+    const d = now(), e = entry(), n = streak(state.log, d), since = daysSinceDose(d, state.doseWeekday);
     return `<main>
-    <div><h1 tabindex="-1">${greeting(d.getHours())}, ${PROFILE.name}</h1><p class="grey" style="margin-top:6px">Week ${treatmentWeek(state, d)} · ${since ? `Day ${since} after your dose` : 'Dose day'}</p></div>
+    <div><h1 tabindex="-1">${greeting(d.getHours())}${state.name ? `, ${esc(state.name)}` : ''}</h1><p class="grey" style="margin-top:6px">Week ${treatmentWeek(state, d)} · ${since ? `Day ${since} after your dose` : 'Dose day'}</p></div>
     <section class="card pic">${pic(hills(e ? 38 : 66))}<div>${e
       ? `<h2 class="done">Checked in ✓</h2><div><p class="grey" style="font-size:15px">Today's tip</p><p id="tip-title" style="font-size:18px;line-height:1.4;font-weight:600;margin-top:4px">${getTip(e).title}</p></div>`
       : `<h2>How are you feeling today?</h2><button class="btn primary" id="start">Check in (30 sec)</button>`}</div></section>
-    <div class="facts"><p>${ICON.leaf}<span id="streak">${n ? `${n}-day check-in streak` : 'Every check-in counts'}</span></p><p>${ICON.cal}<span>Next dose: ${since ? WEEKDAYS[PROFILE.doseWeekday] : 'today'}</span></p></div>
+    <div class="facts"><p>${ICON.leaf}<span id="streak">${n ? `${n}-day check-in streak` : 'Every check-in counts'}</span></p><p>${ICON.cal}<span>Next dose: ${since ? WEEKDAYS[state.doseWeekday] : 'today'}</span></p></div>
   </main>${tabs()}`; },
 
   checkin: () => { const q = QUESTIONS[step]; return `
@@ -47,7 +62,7 @@ const VIEWS = {
     <p class="note">General wellbeing tips, not medical advice. Contact your doctor if symptoms are severe.</p></main>
     <div class="foot"><button class="btn primary" id="gotit" data-go="today">Got it</button><button class="btn second" id="week" data-go="trends">See my week</button></div>`; },
 
-  trends: () => { const w = lastWeek(state.log, now(), PROFILE.doseWeekday); return `<main>
+  trends: () => { const w = lastWeek(state.log, now(), state.doseWeekday); return `<main>
     <h1 tabindex="-1">Your week</h1>
     <section class="card chart"><div class="key" aria-hidden="true">
       <span><svg width="22" height="12"><path d="M0 6h22" stroke="#C2602E" stroke-width="2.5"/><rect x="6.5" y="1.5" width="9" height="9" rx="1.5" fill="#C2602E"/></svg>Nausea</span>
@@ -82,7 +97,7 @@ function show(name) {
 }
 function goBack() {
   if (screen === 'checkin' && step > 0) { step--; show('checkin'); }
-  else if (screen !== 'today') show('today');
+  else if (screen !== 'today' && screen !== 'setup') show('today');
   else return false;
   return true;
 }
@@ -91,7 +106,17 @@ function finish() {
   save(state);
   show('tip');
 }
+function setWeek(n) {
+  setup.week = Math.min(MAX_WEEK, Math.max(1, n));
+  document.getElementById('week-no').textContent = `Week ${setup.week}`;
+  document.getElementById('week-less').disabled = setup.week === 1;
+  document.getElementById('week-more').disabled = setup.week === MAX_WEEK;
+}
+app.addEventListener('input', e => { if (e.target.id === 'name') setup.name = e.target.value; });
+app.addEventListener('keydown', e => { if (e.target.id === 'name' && e.key === 'Enter') e.target.blur(); });
 app.addEventListener('change', e => {
+  if (e.target.name === 'dose') { setup.doseWeekday = +e.target.value; document.getElementById('begin').disabled = false; }
+  if (screen !== 'checkin') return;
   answers[QUESTIONS[step].id] = +e.target.value;
   document.getElementById('next').disabled = false;
 });
@@ -99,13 +124,16 @@ app.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.go) return show(b.dataset.go);
+  if (b.id === 'week-less') setWeek(setup.week - 1);
+  if (b.id === 'week-more') setWeek(setup.week + 1);
+  if (b.id === 'begin') { state = newState(now(), setup, oldLog); save(state); show('today'); }
   if (b.id === 'start') { step = 0; answers = {}; show('checkin'); }
   if (b.id === 'back') goBack();
   if (b.id === 'next') { if (step < 3) { step++; show('checkin'); } else finish(); }
 });
 /* Reopened on a new day: show that day. A check-in in progress is left alone. */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && screen !== 'checkin' && shownDay !== key(now())) show('today');
+  if (!document.hidden && screen !== 'checkin' && screen !== 'setup' && shownDay !== key(now())) show('today');
 });
 if (Capacitor.isNativePlatform()) App.addListener('backButton', () => { if (!goBack()) App.minimizeApp(); });
-show('today');
+show(state ? 'today' : 'setup');

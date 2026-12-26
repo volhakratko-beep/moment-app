@@ -11,7 +11,17 @@ const { chromium } = require('playwright'), A = require('node:assert/strict'), {
       await p.clock.install({ time:new Date(2026, 11, 23, 9) });
       const T = () => p.innerText('#app'), snap = n => shots && p.screenshot({ path:`${shots}/${n}.png` });
       const url = 'http://localhost:4179';
-      await p.goto(url); A.match(await T(), /Good morning, Anna[^]*Week 6 · Day 3 after your dose[^]*Next dose: Sunday/); await snap('1');
+      await p.goto(url);
+      A.match(await T(), /Welcome to Moment/); A(await p.isDisabled('#begin')); A(await p.isDisabled('#week-less')); await snap('0');
+      await p.fill('#name', 'Anna'); await p.click('label:has(#dose-0)');
+      for (let i = 0; i < 6; i++) await p.click('#week-more');
+      await p.click('#week-less'); A.equal(await p.innerText('#week-no'), 'Week 6'); A.equal(await p.inputValue('#name'), 'Anna'); await snap('0b');
+      A.equal(await p.$$eval('button,label:not(.plain),.field', e => e.filter(x => x.offsetHeight < 44 || x.offsetWidth < 44).length), 0);
+      A(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await p.click('#begin'); A.match(await T(), /Every check-in counts/); await p.click('#tab-trends'); A.match(await T(), /few more days/); await snap('0c'); await p.click('#totoday');
+      // six earlier check-ins, as in the prototype
+      await p.evaluate(() => { const s = JSON.parse(localStorage.moment); [[1, 2], [1, 3], [0, 3], [1, 3], [4, 0], [3, 1]].forEach(([nausea, energy], i) => { s.log[`2026-12-${17 + i}`] = { nausea, energy }; }); localStorage.moment = JSON.stringify(s); });
+      await p.reload(); A.match(await T(), /Good morning, Anna[^]*Week 6 · Day 3 after your dose[^]*Next dose: Sunday/); await snap('1');
       await p.click('#start');
       for (const [i, id] of ['nausea', 'appetite', 'energy', 'water'].entries()) {
         A.match(await T(), new RegExp(`${i + 1} of 4`)); A(await p.isDisabled('#next'));
@@ -29,6 +39,12 @@ const { chromium } = require('playwright'), A = require('node:assert/strict'), {
       await p.clock.setFixedTime(new Date(2026, 11, 27, 14)); await p.reload();
       A.match(await T(), /Week 7 · Dose day[^]*Every check-in counts[^]*Next dose: today/);
       await p.click('#tab-trends'); A.equal(await p.getAttribute('#chart', 'data-points'), '3'); await snap('6');
+      // no name, markup in the name, and an update from the demo version
+      await p.evaluate(() => { localStorage.moment = JSON.stringify({ v:1, firstDose:'2026-11-15', log:{ '2026-12-26':{ nausea:1, appetite:4, energy:3, water:2 }, '2026-12-25':{ nausea:1, energy:3, sample:true } } }); });
+      await p.reload(); A.match(await T(), /Welcome/); await p.click('label:has(#dose-3)'); await p.click('#begin');
+      A.match(await T(), /Good afternoon\n[^]*Week 1 · Day 4[^]*1-day check-in streak[^]*Next dose: Wednesday/);
+      await p.evaluate(() => { localStorage.clear(); }); await p.reload();
+      await p.fill('#name', '<b>x</b>'); await p.click('label:has(#dose-3)'); await p.click('#begin'); A.match(await T(), /Good afternoon, <b>x<\/b>/);
       await c.close();
     };
     await Promise.all([size(390, 844, process.env.SHOTS), size(320, 568), size(412, 915), size(800, 1280)]);
