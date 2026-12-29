@@ -6,7 +6,7 @@ const LINKEDIN = 'https://www.linkedin.com/in/kratko';
 
 const T = {
   en: {
-    file:'index.html', other:['ru.html', 'Русская версия', 'ru'], title:'Moment case study by Olga Kratko', name:'Olga Kratko', by:'Case study by Olga Kratko',
+    file:'index.html', other:['ru.html', 'Русская версия', 'ru'], title:'Moment case study by Olga Kratsko', name:'Olga Kratsko', by:'Case study by Olga Kratsko',
     h1:'A 30-second daily check-in for people on GLP-1 medication',
     lead:'Moment asks four quick questions and gives one practical tip for today. This is a working prototype, not yet tested with users.',
     open:'Open the live demo', frame:'Live demo of the Moment app',
