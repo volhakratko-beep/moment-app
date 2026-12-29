@@ -8,12 +8,14 @@
     "test": "node --test test/logic.test.js",
     "android": "vite build && cap sync android",
     "site": "vite build && node portfolio/build.mjs",
-    "artifact": "npm run site && node portfolio/artifact.mjs"
+    "artifact": "npm run site && node portfolio/artifact.mjs",
+    "tips-review": "python3 tools/tips_review.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",
     "@capacitor/app": "^8.1.3",
-    "@capacitor/core": "^8.7.2"
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/local-notifications": "^8.3.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",

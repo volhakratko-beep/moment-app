@@ -3,5 +3,13 @@
   "appName": "Moment",
   "webDir": "dist",
   "backgroundColor": "#F7F3EE",
-  "plugins": { "SystemBars": { "style": "LIGHT" } }
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_moment",
+      "iconColor": "#0B4A35"
+    }
+  }
 }

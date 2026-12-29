@@ -12,6 +12,8 @@ export const ART = {
     <path d="M222 28c22 0 36 34 36 58s-14 37-36 37-36-13-36-37 14-58 36-58Z" fill="#fff"/><circle cx="222" cy="88" r="20" fill="#F2B661"/><circle cx="216" cy="82" r="5" fill="#FAD79F"/>`,
   path:hills(42)+`<path d="M150 150C150 132 214 130 196 116S158 104 186 93" fill="none" stroke="#FFF3DC" stroke-width="9" stroke-linecap="round"/><path d="M66 112V84" stroke="#083a2a" stroke-width="5"/><circle cx="66" cy="70" r="21" fill="${G}"/><path d="M288 104V84" stroke="#083a2a" stroke-width="5"/><circle cx="288" cy="74" r="15" fill="${G}"/>`,
   sun:hills(38),
+  glass:`<ellipse cx="171" cy="126" rx="80" ry="7" fill="#E9CDA6"/><path d="M132 26h78l-9 98h-60Z" fill="#fff"/><path d="M135.500 58h71l-6 66h-59Z" fill="#8CC3CF"/><path d="M190 58h16.500l-6 66h-16Z" fill="#6FAAB8"/><path d="M132 26h78l-9 98h-60Z" fill="none" stroke="${G}" stroke-width="4" stroke-linejoin="round"/><path d="M214 14 188 92" stroke="#D9A066" stroke-width="6" stroke-linecap="round"/>`,
+  moon:`<rect width="342" height="150" fill="#24584A"/><circle cx="238" cy="48" r="28" fill="#F7E3B5"/><circle cx="250" cy="40" r="24" fill="#24584A"/><g fill="#F7E3B5"><circle cx="70" cy="34" r="2.500"/><circle cx="124" cy="22" r="2"/><circle cx="168" cy="52" r="2.500"/><circle cx="296" cy="26" r="2"/></g><path d="M0 104C60 74 130 84 190 98S300 104 342 84V150H0Z" fill="#5E9C7E"/><path d="M0 126C90 104 190 134 342 112V150H0Z" fill="${G}"/>`,
 };
 export const ICON = {
   back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>',
